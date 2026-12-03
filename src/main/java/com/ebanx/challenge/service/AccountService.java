@@ -69,7 +69,10 @@ public class AccountService {
 	}
 
 	private void validateAmount(BigDecimal amount) {
-		if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {
+		if (amount == null) {
+			throw new InvalidOperationException("Amount is required");
+		}
+		if (amount.compareTo(BigDecimal.ZERO) <= 0) {
 			throw new InvalidOperationException("Amount must be greater than zero");
 		}
 	}

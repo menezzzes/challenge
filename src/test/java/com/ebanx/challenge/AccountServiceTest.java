@@ -167,7 +167,8 @@ class AccountServiceTest {
 		service.deposit("100", new BigDecimal("10"));
 
 		assertThatThrownBy(() -> service.deposit("100", BigDecimal.ZERO))
-				.isInstanceOf(InvalidOperationException.class);
+				.isInstanceOf(InvalidOperationException.class)
+				.hasMessage("Amount must be greater than zero");
 		assertThatThrownBy(() -> service.withdraw("100", new BigDecimal("-5")))
 				.isInstanceOf(InvalidOperationException.class);
 		assertThatThrownBy(() -> service.transfer("100", "300", new BigDecimal("-5")))
@@ -177,9 +178,19 @@ class AccountServiceTest {
 	}
 
 	@Test
+	void decimalAmountsAreExact() {
+		service.deposit("100", new BigDecimal("0.1"));
+
+		BigDecimal balance = service.deposit("100", new BigDecimal("0.2"));
+
+		assertThat(balance).isEqualByComparingTo("0.3");
+	}
+
+	@Test
 	void missingAmountIsRejected() {
 		assertThatThrownBy(() -> service.deposit("100", null))
-				.isInstanceOf(InvalidOperationException.class);
+				.isInstanceOf(InvalidOperationException.class)
+				.hasMessage("Amount is required");
 
 		assertThatThrownBy(() -> service.getBalance("100"))
 				.isInstanceOf(AccountNotFoundException.class);
